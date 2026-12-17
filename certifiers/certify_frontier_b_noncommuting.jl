@@ -34,8 +34,8 @@
 #            while the single-factor merged-singleton table (oid 25) assigns 3s/4 and
 #            bit-singleton assigns s/2 => strict defect +s/4 = +0.20281953 > 0.
 #        - Explicit Non-Commuting Bit-Pair-Additive Covariance Matrix passing
-#          ALL 47 Eq. (1), ALL 216,600 exact Eq. (2) triples, weighted 4-tuples,
-#          and ALL Eq. (3) projection tests (max violation = 0.0000000000), while
+#          ALL 47 Eq. (1), ALL 216,600 exact Eq. (2) triples, sampled weighted
+#          4-tuples, and ALL Eq. (3) projection tests (max violation = 0.0000000000), while
 #          its 52x52 Case-I Gram matrix has lambda_min = -0.682195 < 0 (strictly
 #          non-Euclidean!).
 #
@@ -342,6 +342,8 @@ function certify_theorem_b1(parts::Vector{Part16})
     abs(I_sh_cond_B2) < BigFloat("1e-70") || error("I_sh(U00; U11 | B2) != 0")
     abs(I_sh_B1_B2) < BigFloat("1e-70") || error("I_sh(B1; B2) != 0")
     abs(ingleton_sh_gap - gap_bf) < BigFloat("1e-70") || error("Shannon Ingleton gap != 2s - 3/2")
+    abs(gap_bf - BigFloat("0.12255624891826572781939158407827523686027838846128")) < BigFloat("1e-45") ||
+        error("Golden Ingleton gap mismatch: $(gap_bf)")
 
     println("  [PASS] 10 Case-I partitions (ZERO diagonal B_{ab}!) across frames 12|34 and 13|24 verified.")
     println("  [PASS] All 10 refinements, pair/conditional independences, and 3 S_16 pair equivalences EXACT.")
@@ -784,6 +786,10 @@ function certify_theorem_b2(parts::Vector{Part16})
         end
     end
     println("  Extracted $(n_orbits) S_16 pair orbits ($(n_orbits - nf) fixed, $(nf) free) and $(length(lin_A)) distinct CP112-X Eq. (1) inequalities.")
+    # Golden count pin: the PASS lines below claim checks "across 47 Eq.(1)"; assert
+    # the extraction actually produced 47, so dedup/extraction drift cannot pass silently.
+    length(lin_A) == 47 && length(lin_b) == 47 && length(lin_desc) == 47 ||
+        error("Expected 47 distinct Eq. (1) inequalities, got $(length(lin_A))")
 
     # 1. Exact 1-line Hilbert-Free Obstruction to Extending CP112-X §4 / CP121-X §2 to S_16:
     #    Check directly on disjoint-support Q = B2 * C13_1_0 vs U12_2 (i.e. x1=1, x2=0 -> 2*1 + 0 = 2)!
@@ -957,6 +963,15 @@ function certify_theorem_b2(parts::Vector{Part16})
     r_sh.max_v < 1e-12 || error("Shannon MI failed CP112-X Eq.(1)-(3): $(r_sh.max_v) ($(r_sh.worst))")
     r_add.max_v < 1e-12 || error("Additive non-commuting matrix failed CP112-X Eq.(1)-(3): $(r_add.max_v) ($(r_add.worst))")
     r_add.lmin_52 < -0.5 || error("Expected strictly negative Case-I Gram eigenvalue")
+    # Golden count/eigenvalue pins for the printed Eq.(2)/Gram claims.
+    r_sh.n_triples == 216600 && r_add.n_triples == 216600 ||
+        error("Golden Eq. (2) triple count mismatch: $(r_sh.n_triples) / $(r_add.n_triples)")
+    r_sh.n_4tuples == 53361 && r_add.n_4tuples == 53361 ||
+        error("Golden weighted 4-tuple count mismatch: $(r_sh.n_4tuples) / $(r_add.n_4tuples)")
+    abs(r_add.lmin_52 - (-0.682194603665)) < 1e-9 ||
+        error("Golden Case-I lambda_min mismatch: $(r_add.lmin_52)")
+    abs(r_add.lmin_76 - (-1.107860569149)) < 1e-9 ||
+        error("Golden 76x76 lambda_min mismatch: $(r_add.lmin_76)")
 
     # Cross-check crossed partitions X = U12_0 * U34_0, Y = U13_0 * U24_0, Y' = U14_0 * U23_0
     # Under bit-pair additivity: H(X) = H(Y) = H(Y') = 2s, <X, Y> = <X, Y'> = <Y, Y'> = p + 1/2
@@ -966,6 +981,8 @@ function certify_theorem_b2(parts::Vector{Part16})
     G_cross = Float64[2 * s_f64 c_xy c_xy; c_xy 2 * s_f64 c_xy; c_xy c_xy 2 * s_f64]
     lmin_cross = minimum(eigvals(Symmetric(G_cross)))
     lmin_cross > 0.0 || error("Crossed 3x3 block not PSD")
+    abs(lmin_cross - 0.716917186689) < 1e-9 ||
+        error("Golden crossed-block lambda_min mismatch: $(lmin_cross)")
 
     println("  [PASS] Classical Shannon MI: max violation = $(@sprintf("%.2e", r_sh.max_v)) across 47 Eq.(1),")
     println("         $(r_sh.n_triples) exact Eq.(2) triples, $(r_sh.n_4tuples) weighted 4-tuples, and all Eq.(3) checks.")

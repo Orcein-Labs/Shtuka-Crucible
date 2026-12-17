@@ -11,14 +11,14 @@ Independent, reproducible pure-Julia exact-arithmetic certificates targeting the
 ### 1. Sharpening `CP121-T` Theorem (1) & Proving an Equal-Width Witness Barrier (`A1`–`A3`)
 Upstream `CP121-T` (`product-prices.md`, Theorem (1)) establishes the two-packet mixed-column ordered comparison at $C_{4/3}$ ($\gamma = 4/3 \approx 1.3333$, entropy coefficient $\gamma^{-1} = 3/4$) and leaves $C_2$ ($\gamma = 2$) open.
 
-- **Theorem A1 (Constructive Improvement to $C_{1.796368}$, relative to upstream `CP121-P`/`CP121-T`):**
+- **Theorem A1 (Constructive Improvement to $C_{1.796367}$, relative to upstream `CP121-P`/`CP121-T`):**
   1. Retaining the exact Takagi concave majorant of `CP121-P` (instead of relaxing $\widehat\Phi \le H/2$ before the 2D sum) immediately sharpens `CP121-T` Theorem (1) from $C_{4/3}$ to **$C_{1.782373}$** ($c_2 = \frac{89\log 2}{1728\,H(35/6912)} = 1.12209948$).
   2. Introducing new **Doubled-Dual unimodular `CP121-P` witnesses** $S_6, S_{10}, S_{12}$ (entries in $\{-1,0,1\}$, exact palindromic `Rational{BigInt}` Gram–Schmidt spectra) with **Multi-Witness Convex Averaging & Phase-Shift Cancellation** sharpens this further to:
      - 2-witness ($\tfrac{4}{5} B_2 + \tfrac{1}{5} S_6$): **$c_2 \le 1.11565957 \implies \gamma \ge 1.79266153$**
-     - 3-witness ($\tfrac{687}{1000} B_2 + \tfrac{3}{50} S_{10} + \tfrac{253}{1000} S_{12}$): **$c_2 \le 1.11335779 \implies \gamma \ge 1.79636772$**
+     - 3-witness ($\tfrac{687}{1000} B_2 + \tfrac{3}{50} S_{10} + \tfrac{253}{1000} S_{12}$): **$c_2 \le 1.11335779 \implies \gamma \ge 1.79636771$**
      - In the $\gamma^{-1}$ convention, this closes **$77.33\%$** of the $4/3 \to 2$ gap — **$88.96\%$** of the equal-width barrier gap below, and **$97.35\%$** of the Weyl benchmark (`1.813495`).
 - **Theorem A2 (Binary Down-Set Sharpness):** Exact 2D down-set DP on discrete oscillating $L_m$ ($m = 4\dots 10$) climbs to $1.1122 \to 1.12209948$, confirming binary down-set structure alone does not beat $C_{1.782373}$.
-- **Theorem A3 (Equal-Width Matroid Barrier $\gamma \le 1.877294 < 2$):** Via Parseval–Cauchy–Binet on $\mathbf{T}^r$ and ordered-base counting ($|\mathcal B(M_k)| \ge \max((q/k)^k, (q/(q-k))^{q-k})$), **every** equal-width, strictly bin-orthogonal scalar-specialization `CP121-P` witness — and every convex mixture of them — satisfies
+- **Theorem A3 (Equal-Width Bin-Orthogonal Matroid Barrier $\gamma \le 1.877295 < 2$):** Via Parseval–Cauchy–Binet on $\mathbf{T}^r$ and ordered-base counting ($|\mathcal B(M_k)| \ge \max((q/k)^k, (q/(q-k))^{q-k})$), **every** equal-width, strictly bin-orthogonal scalar-specialization `CP121-P` witness — and every convex mixture of them — satisfies
   $$c_2 \ge 1.0653631601\dots \implies \gamma \le 1.8772941236\dots < 2.$$
   Reaching $C_2$ therefore requires leaving equal-width bin-orthogonal `CP121-P` witnesses (e.g., unequal bin widths, non-bin-orthogonal witnesses, or a direct joint two-packet volume argument).
 
@@ -36,8 +36,8 @@ Upstream `CP-121` Priority #1 asks to amalgamate the incompatible 16-letter fram
 ## Reproduce Everything (~75 Seconds Total, Zero External Packages)
 
 ```bash
-julia certifiers/certify_frontier_a_multiwitness.jl   # ~59s | 512-bit A1 (gamma >= 1.79266, 1.79637)
-julia certifiers/certify_frontier_a_barriers.jl       #  ~4s | A2 down-sets + A3 barrier (gamma <= 1.87729)
+julia certifiers/certify_frontier_a_multiwitness.jl   # ~59s | 512-bit A1 (gamma >= 1.79266, 1.796367)
+julia certifiers/certify_frontier_a_barriers.jl       #  ~4s | A2 down-sets + A3 barrier (gamma <= 1.877295)
 julia certifiers/certify_frontier_b_noncommuting.jl   # ~14s | B1 6-line no-go + Q^40 60-partition 15-frame realization + B2
 ```
 

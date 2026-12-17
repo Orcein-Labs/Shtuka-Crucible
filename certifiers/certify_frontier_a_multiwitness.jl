@@ -1035,33 +1035,44 @@ function run_certifier()
 
     lam_B2 = Rational{BigInt}[2 // 1, 1 // 2]
 
-    # 2. Certify key witness mixtures with exact rational weights
-    configs = Tuple{String, Vector{MixtureComponent}, Int, Int}[
+    # 2. Certify key witness mixtures with exact rational weights.
+    # Each config carries a golden gamma threshold (the certified lower bound at
+    # commit db3fef6e, printed to 50 digits) and a golden exact-block count, so
+    # PASS certifies the claimed digits, not merely internal consistency.
+    configs = Tuple{String, Vector{MixtureComponent}, Int, Int, String, Int}[
         ("Baseline: Pure B_2 (Track 1)",
-         MixtureComponent[MixtureComponent("B_2", 2, lam_B2, 1 // 1)], 8, 10),
+         MixtureComponent[MixtureComponent("B_2", 2, lam_B2, 1 // 1)], 8, 10,
+         "1.78237316908075797812474753949462595947308211681318", 1337),
         ("2-Witness: 4/5 B_2 + 1/5 S_6 (cleanest!)",
          MixtureComponent[
              MixtureComponent("B_2", 2, lam_B2, 4 // 5),
              MixtureComponent("S_6", 6, w6.lam, 1 // 5),
-         ], 7, 10),
+         ], 7, 10,
+         "1.79266153370847939160985721182686600859702869653677", 58858),
         ("2-Witness: 805/1000 B_2 + 195/1000 S_12",
          MixtureComponent[
              MixtureComponent("B_2", 2, lam_B2, 161 // 200),
              MixtureComponent("S_12", 12, w12.lam, 39 // 200),
-         ], 7, 10),
+         ], 7, 10,
+         "1.79537085874247917993600822927727498660288350933880", 80722),
         ("3-Witness: 687/1000 B_2 + 60/1000 S_10 + 253/1000 S_12",
          MixtureComponent[
              MixtureComponent("B_2", 2, lam_B2, 687 // 1000),
              MixtureComponent("S_10", 10, w10.lam, 3 // 50),
              MixtureComponent("S_12", 12, w12.lam, 253 // 1000),
-         ], 7, 10),
+         ], 7, 10,
+         "1.79636771892171817669696409593880958449177629725744", 566407),
     ]
 
     println("--- Part 2: 512-bit Finite-Vertex & Global 2D Bathtub Certification ---")
-    for (label, comps, d_unroll, K_tri) in configs
+    for (label, comps, d_unroll, K_tri, golden_gamma, golden_blocks) in configs
         t0 = time()
         F, n_verts, min_margin, seam_err = construct_and_certify_majorant(comps, d_unroll, K_tri)
         cert = certify_bathtub_c2(F; K_tail = 220)
+        cert.gamma_lower >= BigFloat(golden_gamma) - BigFloat("1e-30") ||
+            error("Golden gamma threshold failed for $label: gamma >= $(cert.gamma_lower) < $golden_gamma")
+        cert.n_blocks == golden_blocks ||
+            error("Golden block count failed for $label: $(cert.n_blocks) != $golden_blocks")
         dt = time() - t0
         println("  [CERTIFIED] $label  (d=$d_unroll, K=$K_tri, $(round(dt; digits=2))s)")
         println("    Majorant: t* = $(F.t_star), $(length(F.s_per)) periodic segs, $(length(F.s_up)) upper segs")

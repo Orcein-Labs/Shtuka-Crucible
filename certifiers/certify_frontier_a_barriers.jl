@@ -7,8 +7,8 @@
 #          L_m(x) + L_m(y) for m = 4..10;
 #        - Explicit rounded triadic down-set D_9(m) (and complementary partner
 #          on B = (1, 1) with A = A' = H(s) = sum h(w), proving §6 tightness)
-#          converging monotonically to c_2^{Takagi} = 1.1220994765261653...
-#          (gamma* = 1.7823731741262598..., exact peak s* = 35/6912).
+#          converging monotonically to c_2^{Takagi} = 1.1220994765262770...
+#          (gamma* = 1.7823731690807580..., exact peak s* = 35/6912).
 #   2. Theorem A3 (Universal Matroid-Base-Count Barrier Below C_2):
 #        - Exact 512-bit closed-form certification of c_2^{floor} and gamma_{floor}
 #          for Phi_floor(t) = conc((1/2) max(h(t), h(1-t))), solving g'(z*) = 0
@@ -79,7 +79,7 @@ function takagi_G_slope(u::Float64)::Int
     end
 end
 
-function exact_2d_downset_dp(L::Vector{Float64})
+function exact_2d_downset_dp(L::Vector{Float64}; lam_step::Float64 = 0.1)
     # Exact O(N^2) DP for max_{down-set D, |D| = K} sum_{(i,j) in D} (L[i] + L[j])
     # Wait: a 2D down-set has nonincreasing row lengths N >= r_1 >= r_2 >= ... >= r_N >= 0.
     # For fixed row i, picking prefix 1..c contributes P[i, c] = c*L[i] + sum_{j=1}^c L[j].
@@ -126,8 +126,9 @@ function exact_2d_downset_dp(L::Vector{Float64})
     dp_cnt = Vector{Int}(undef, N + 1)
     half_ln2 = 0.5 * log(2.0)
 
-    for step in 0:120
-        lam = (0.1 * Float64(step)) * half_ln2
+    n_steps = round(Int, 12.0 / lam_step)
+    for step in 0:n_steps
+        lam = (lam_step * Float64(step)) * half_ln2
         fill!(dp, -Inf)
         fill!(dp_cnt, 0)
         dp[N + 1] = 0.0
@@ -380,14 +381,30 @@ function run_barrier_certifier()
     println("  Exact infinite-depth binary Takagi limit (D_9 at s* = $(tak.s_star), E_G = $(tak.E_G)):")
     println("    c_2^{Takagi} = $(format_bf50(tak.c2))")
     println("    gamma*       = $(format_bf50(tak.gamma))")
+    # Golden-value pins: PASS must certify the printed digits, not just internal consistency.
+    abs(tak.c2 - BigFloat("1.12209947652627703745516843214016619452103854960218")) < BigFloat("1e-45") ||
+        error("Golden Takagi c_2 mismatch: $(tak.c2)")
+    abs(tak.gamma - BigFloat("1.78237316908075797812474753949462595947308211681318")) < BigFloat("1e-45") ||
+        error("Golden Takagi gamma mismatch: $(tak.gamma)")
     println()
     println("  Discrete oscillating L_m(x) + L_m(y) 2D down-set optimization (m = 4..10):")
+    # Golden c_2_opt per m (baseline lambda grid, step 0.1) + grid-convergence check:
+    # the sweep is a grid lower-bound search, so PASS must pin both the digits and
+    # the fact that a 2x finer grid does not move them.
+    golden_c2_opt = Dict(4 => 1.0035190603, 5 => 1.0424830059, 6 => 1.0685083853,
+                         7 => 1.0857521280, 8 => 1.0983242435, 9 => 1.1068396012,
+                         10 => 1.1122172751)
     prev_opt = 0.0
     for m in 4:10
         L = discrete_L_m(m)
         res = exact_2d_downset_dp(L)
         @printf("    m = %2d (N = %4d) | D_9(m): s = %.6e, c_2 = %.10f | Opt 2D down-set: s = %.6e, c_2 = %.10f\n",
             m, 1 << m, res.s_d9, res.c2_d9, res.s_opt, res.c2_opt)
+        abs(res.c2_opt - golden_c2_opt[m]) < 1e-9 ||
+            error("Golden A2 c_2_opt mismatch at m=$m: $(res.c2_opt) != $(golden_c2_opt[m])")
+        res_fine = exact_2d_downset_dp(L; lam_step = 0.05)
+        abs(res_fine.c2_opt - res.c2_opt) < 1e-9 ||
+            error("A2 lambda-grid not converged at m=$m: coarse $(res.c2_opt) vs fine $(res_fine.c2_opt)")
         res.c2_opt >= prev_opt - 1e-12 || error("Non-monotone discrete DP at m=$m")
         prev_opt = res.c2_opt
     end
@@ -405,6 +422,16 @@ function run_barrier_certifier()
     println("    c_2(1/2)    = $(format_bf50(fl.c2_half))")
     println("    c_2^{floor} = $(format_bf50(fl.c2))  (> 1 by +$(@sprintf("%.10f", Float64(fl.c2 - BigFloat(1)))))")
     println("    gamma_floor = $(format_bf50(fl.gamma))  (< 2 by -$(@sprintf("%.10f", Float64(BigFloat(2) - fl.gamma))))")
+    # Headline + golden-value pins: the barrier claim is c_2^{floor} > 1 (gamma_floor < 2)
+    # at the printed digits; assert both, so coefficient corruption cannot pass silently.
+    fl.c2 > BigFloat(1) && fl.gamma < BigFloat(2) ||
+        error("Matroid floor headline failed: c_2^{floor} = $(fl.c2), gamma_floor = $(fl.gamma)")
+    abs(fl.c2 - BigFloat("1.06536316013262279990517048208443939211815347290561")) < BigFloat("1e-45") ||
+        error("Golden c_2^{floor} mismatch: $(fl.c2)")
+    abs(fl.gamma - BigFloat("1.87729412358413819855076315314529979775588672657945")) < BigFloat("1e-45") ||
+        error("Golden gamma_floor mismatch: $(fl.gamma)")
+    abs(fl.z_star - BigFloat("11.86075151014924406135061883511505151102805850403474")) < BigFloat("1e-40") ||
+        error("Golden floor z* mismatch: $(fl.z_star)")
     println()
 
     println("  Independent finite-grid discrete summation-by-parts verification on D*(d_n):")
@@ -413,6 +440,10 @@ function run_barrier_certifier()
         @printf("    d_n = %4d | s_n = %.8e | jumps in [1/e, 1-1/e] = %d | c_2(SBP) = %.10f\n",
             r.d_n, r.s_n, r.jumps_in_flat, r.c2_sbp)
     end
+    abs(grid_res[end].c2_sbp - Float64(fl.c2)) < 5e-4 ||
+        error("Discrete SBP grid did not converge to c_2^{floor}: $(grid_res[end].c2_sbp) vs $(Float64(fl.c2))")
+    all(grid_res[i].c2_sbp <= grid_res[i + 1].c2_sbp for i in 1:(length(grid_res) - 1)) ||
+        error("Discrete SBP grid not monotone in d_n")
     println("  [PASS] Zero marginal jumps in [1/e, 1-1/e]; direct pointwise-floor SBP converges to c_2^{floor}.")
     println()
 
@@ -425,6 +456,14 @@ function run_barrier_certifier()
     println("    t_W = p_1   = $(format_bf50(p1_weyl))")
     println("    c_2^{Weyl}  = $(format_bf50(wl.c2))")
     println("    gamma_Weyl  = $(format_bf50(wl.gamma))")
+    wl.c2 > BigFloat(1) && wl.gamma < BigFloat(2) ||
+        error("Weyl headline failed: c_2^{Weyl} = $(wl.c2), gamma_Weyl = $(wl.gamma)")
+    abs(psi_bar - BigFloat("0.10092185221528624028259435468801478619522762713241")) < BigFloat("1e-45") ||
+        error("Golden psi_bar mismatch: $(psi_bar)")
+    abs(wl.c2 - BigFloat("1.10284281946977536745413029078377394633130722283127")) < BigFloat("1e-45") ||
+        error("Golden c_2^{Weyl} mismatch: $(wl.c2)")
+    abs(wl.gamma - BigFloat("1.81349505540740587981263133331964121677621917901565")) < BigFloat("1e-45") ||
+        error("Golden gamma_Weyl mismatch: $(wl.gamma)")
     println()
 
     # 4. Odd-q parity obstruction (self-iterated W_3^{otimes n}) & exact matroid floor saturation on S_12
