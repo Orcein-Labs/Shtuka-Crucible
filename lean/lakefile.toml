@@ -1,0 +1,17 @@
+name = "shtuka_crucible"
+defaultTargets = ["ShtukaCP121Obstruction", "ShtukaW17Obstruction"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "ShtukaCP121Obstruction"
+globs = ["ShtukaCP121Obstruction"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "ShtukaW17Obstruction"
+globs = ["ShtukaW17Obstruction"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }

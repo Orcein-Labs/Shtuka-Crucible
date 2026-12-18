@@ -1,0 +1,35 @@
+==============================================================================
+CP-121 16-LETTER ALPHABET GLUING OBSTRUCTION — MIT CLEAN-ROOM CERTIFIER
+Pure Julia stdlib only | Zero Float64 in certification | Zero external deps
+==============================================================================
+
+--- [A1] 16-LETTER ALGEBRA, EXACT ENTROPY & A_4 TARGET M_17 ---
+  [A1.1] Exact p = 1 - (3/8)*log_2(3) in [0.405639062229, 0.405639062230] subset (2/5, 5/12): OK
+  [A1.2] Crossed triple (X, Y, Y') equivalence verified across all 3 cycle edges: OK
+  [A1.3] 17x17 target M_17 (rank=16) matches A_4 lattice on 289/289 entries: OK
+
+--- [A2] EXACT ALL-K GLUING OBSTRUCTION THEOREMS ---
+  [A2.1] Scalar-D_{ij} Syzygy: M_D inertia=(4,3,0), <b_12, D13+D24-D> === -1 != 0,
+         Farkas INFEASIBLE (y'*rhs=-2//1): OK
+  [A2.2] Sylvester Inertia Packet-Count Ladder (K_packets >= n_-):
+         1 factor  (12: 4 flags)                    -> (pos= 3, zero=0, NEG=1)  =>  K >= 1
+         1 split   (12|34: 9 flags)                 -> (pos= 6, zero=1, NEG=2)  =>  K >= 2
+         2 splits  (12|34+13|24: 13 flags)          -> (pos= 8, zero=1, NEG=4)  =>  K >= 4
+         2 splits  WITHOUT D (12 flags)             -> (pos= 8, zero=0, NEG=4)  =>  K >= 4
+         3 splits  (12|34+13|24+14|23: 17 flags)    -> (pos=10, zero=1, NEG=6)  =>  K >= 6
+         3 splits  WITHOUT D (16 flags)             -> (pos=10, zero=0, NEG=6)  =>  K >= 6
+         7-flag overlap (12 cap 13, w/ b1)          -> (pos= 5, zero=0, NEG=2)  =>  K >= 2
+         6-flag core    (12 cap 13, no b1)          -> (pos= 5, zero=0, NEG=1)  =>  K >= 1
+  [A2.3] ALL-K, ALL-DIMENSION COPOSITIVE OBSTRUCTION W_L ON 6 FLAGS F_6:
+         W_L = (1/16)*I_6 + 8*(AA' + BB') - (1/2)*(AB' + BA') [PD on scalars: inertia=(6,0,0)]
+         Bell(6) partitions certified: 203/203 (12789/12789 nonsingular faces, 0 singular)
+         Exact global simplex min w' H_pi w across all 203 partitions: 1//4656
+         Negative control beta=7 (alpha*beta=7/16 < 1/2): 83/203 pass (120 fail)
+         On M_6 (all 3 cycle edges identical): <W_L, M_6>_F === -1//2 < 0
+         ||W_L||_F^2 === 148803//128  =>  gap^2 === 32//148803
+         Uniform Frobenius gap ||M_cand - M_6||_F >= 0.0146645636 * h
+           10-digit interval: [0.0146645636, 0.0146645637]
+           18-digit interval: [0.014664563674617574, 0.014664563674617575]: OK
+         Matrix state SHA-256 (W_L | M_6): 74284d2e122532cd41a3e76d406d76dd38908cfbf6eed631c70fd07762a9c332
+
+EXACT CERTIFICATION SUMMARY: ALL CHECKS VERIFIED (exit status = 0)

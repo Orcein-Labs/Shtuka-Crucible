@@ -1,0 +1,59 @@
+==============================================================================
+SHTUKA-CRUCIBLE LEAN 4 KERNEL VERIFICATION RECEIPT
+==============================================================================
+Start UTC     : 2026-12-18T10:13:29Z
+End UTC       : 2026-12-18T10:20:00Z
+Elapsed (s)   : 391s
+Toolchain     : leanprover/lean4:v4.34.1
+Lean Version  : Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Mathlib Rev   : d13f23b723b8a846827a245b89c10fc7d3f11612
+Static Audit  : PASS (0 forbidden tokens across 12-token scan on both files)
+Build Target  : lake build ShtukaCP121Obstruction ShtukaW17Obstruction (exit 0)
+Axiom Gate    : PASS (38/38 public theorems strictly subset of {propext, Classical.choice, Quot.sound})
+
+Input SHA-256 Fingerprints:
+  ShtukaCP121Obstruction.lean (2072 lines): 9d51699d2ce237d51e85ed6d52e50757b5e00aee090fb7a30dad73ca8cfe621f
+  ShtukaW17Obstruction.lean   (1010 lines): e9b11b654bed819cf4deab2861503b95a6f99ec9bfe3556b8c6c1d93b2dbc314
+
+Exact #print axioms Output:
+'ShtukaCP121.wl_udut_ok' depends on axioms: [propext]
+'ShtukaCP121.wl_frob_norm_ok' depends on axioms: [propext]
+'ShtukaCP121.wl_m6_pair_ok' depends on axioms: [propext]
+'ShtukaCP121.perms8_valid_ok' depends on axioms: [propext]
+'ShtukaCP121.orbit_reps_sym_ok' depends on axioms: [propext]
+'ShtukaCP121.spn_certs_ok_0' depends on axioms: [propext]
+'ShtukaCP121.spn_certs_ok_1' depends on axioms: [propext]
+'ShtukaCP121.spn_certs_ok_2' depends on axioms: [propext]
+'ShtukaCP121.spn_certs_ok_3' depends on axioms: [propext]
+'ShtukaCP121.spn_certs_ok_4' depends on axioms: [propext]
+'ShtukaCP121.spn_certs_ok' depends on axioms: [propext]
+'ShtukaCP121.kkt_orbit_ok_0' depends on axioms: [propext]
+'ShtukaCP121.kkt_orbit_ok_1' depends on axioms: [propext]
+'ShtukaCP121.kkt_orbit_ok_2' depends on axioms: [propext]
+'ShtukaCP121.kkt_orbit_ok_3' depends on axioms: [propext]
+'ShtukaCP121.kkt_orbit_ok_4' depends on axioms: [propext]
+'ShtukaCP121.kkt_orbit_ok_5' depends on axioms: [propext]
+'ShtukaCP121.kkt_certs_ok' depends on axioms: [propext]
+'ShtukaCP121.all_orbits_covered' does not depend on any axioms
+'ShtukaCP121.orbit_reps_len_ok' does not depend on any axioms
+'ShtukaCP121.all_rgs_covered' depends on axioms: [propext]
+'ShtukaCP121.inMask_bool_bit_ok' depends on axioms: [propext]
+'ShtukaCP121.two_color_sign_flip_relabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaCP121.rank_metric_negative_amplitude_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaCP121.wl_gram_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaCP121.bell6_copositive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaCP121.cp121_uniform_frobenius_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaCP121.cp121_uniform_frobenius_gap_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaCP121.cp121_hypotheses_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaW17.w17_explicit_match' depends on axioms: [propext, Quot.sound]
+'ShtukaW17.w17_frob_norm_ok' depends on axioms: [propext, Quot.sound]
+'ShtukaW17.w17_m17_inner_ok' depends on axioms: [propext, Quot.sound]
+'ShtukaW17.m17_sym_ok' depends on axioms: [propext, Quot.sound]
+'ShtukaW17.w17_gram_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaW17.subspace17_w17_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaW17.w17_uniform_frobenius_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaW17.subspace_packets_frobenius_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShtukaW17.w17_hypotheses_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+==============================================================================
+VERDICT: PASS
+==============================================================================
