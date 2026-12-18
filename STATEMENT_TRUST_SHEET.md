@@ -1,4 +1,4 @@
-# Statement Trust Sheet (`Shtuka-Crucible v0.1.1`)
+# Statement Trust Sheet (`Shtuka-Crucible v0.1.2`)
 
 **Audience:** Mathematician / referee 5-minute trust audit (plain math side-by-side with exact Lean 4 signatures, complete transitive definition chains down to Mathlib, non-vacuity check, and license/scope boundaries).  
 **Order of Presentation:** Deterministic obstruction theorems backing `CP-121` (`W_L`, `W_17`) first; `EffectiveRothVariant` (`v285448` / `project-11`) provided separately as opt-in.
@@ -60,7 +60,7 @@ Every custom symbol appearing in the statements above unfolds directly to standa
 | Symbol & Exact Location | Exact Unfolded Definition | Mathlib / Core Grounding |
 |---|---|---|
 | `CP120Packet K` (`CP121:995–997`) | `{ color : Fin K → Fin 6 → ℕ, amp : Fin K → Fin 6 → ℝ }` | Unconstrained record (`Fin`, `ℕ`, `ℝ`) |
-| `MonotoneChainPacket pkt` (`CP121:1004–1005`) | `∀ k : Fin K, ∀ i : Fin 6, 0 ≤ pkt.amp k i` | Explicit `CP-120-S` / `CP-121-X §2` model hypothesis (proved WLOG for `r=2` in `two_color_sign_flip_relabels`, `L1016`) |
+| `MonotoneChainPacket pkt` (`CP121:1004–1005`) | `∀ k : Fin K, ∀ i : Fin 6, 0 ≤ pkt.amp k i` | Explicit `CP-120-S` / `CP-121-X §2` model hypothesis (per-packet sign-flip identity proved for `r=2` in `two_color_sign_flip_relabels`, `L1016`; carried as a model hypothesis for `r ≥ 3`) |
 | `packetCov c w i j` (`CP121:1008–1009`) | `(if c i = c j then (1 : ℝ) else -1) * w i * w j` | Standard `ℝ` arithmetic & decidable `ℕ` equality |
 | `candidateCov v pkt i j` (`CP121:1967–1968`) | `(∑ m : Fin M, v i m * v j m) + ∑ k : Fin K, packetCov (pkt.color k) (pkt.amp k) i j` | `Finset.sum` (`Fintype (Fin M)`, `Fintype (Fin K)`) |
 | `m6Matrix i j` (`CP121:1964–1965`) via `m6IntEntry` (`L831+`) | `[b2, b12, D12, b3, b13, D13]` submatrix: diag `[1,1,2,1,1,2]`, `(0,2)=(1,2)=(2,5)=(3,5)=(4,5)=1` (symmetric), else `0` | Explicit `Int → ℝ` cast (`m6IntEntry`) |
@@ -75,7 +75,7 @@ Every custom symbol appearing in the statements above unfolds directly to standa
 
 ## 3. Non-Vacuity Check (`[KERNEL-VERIFIED — Lean v4.34.1, {propext, Classical.choice, Quot.sound} only]`)
 
-- **Live kernel-checked non-vacuity status:** Both obstruction files now contain live, kernel-checked non-vacuity witness theorems verified in `lean/SHTUKA_LEAN4_KERNEL_RECEIPT.txt` (`a0521ad6d464c25f`, `38/38` public theorems PASS, `{propext, Classical.choice, Quot.sound}` only):
+- **Live kernel-checked non-vacuity status:** Both obstruction files now contain live, kernel-checked non-vacuity witness theorems verified in `lean/SHTUKA_LEAN4_KERNEL_RECEIPT.txt` (`a0521ad6d464c25f`, `38/38` source theorems PASS out of `32` + `18` total public theorems including structure-generated projections, `{propext, Classical.choice, Quot.sound}` only):
   - `ShtukaCP121.cp121_hypotheses_nonvacuous` (`lean/ShtukaCP121Obstruction.lean:2065–2070`, SHA-256 prefix `9d51699d2ce237d5`)
   - `ShtukaW17.w17_hypotheses_nonvacuous` (`lean/ShtukaW17Obstruction.lean:997–1008`, SHA-256 prefix `e9b11b654bed819c`)
   - (`EffectiveRothVariant.lean` is proved unconditional/inhabited via `e = 3, n = 0` inside `cubic_corollary` and `Polynomial.X^3 - 2`.)
@@ -108,6 +108,6 @@ theorem w17_hypotheses_nonvacuous :
 
 ## 4. Scope, Epistemic Status & Explicit MIT License
 
-- **Deterministic stress-test obstructions (`W_L`, `W_17`) vs. opt-in `v285448` variant:** `certify_cp121_gluing_mit.jl` (`f5b412fcd6d7a649`) and `certify_w17_k3_k4_mit.jl` (`d83ff1f200b5535c`) are pure-stdlib Julia exact-rational proofs (verified green); `ShtukaCP121Obstruction.lean` (`9d51699d2ce237d5`, `29/29` theorems) and `ShtukaW17Obstruction.lean` (`e9b11b654bed819c`, `9/9` theorems) are **`[KERNEL-VERIFIED — Lean v4.34.1, {propext, Classical.choice, Quot.sound} only]`** (`38/38` theorems, receipt `lean/SHTUKA_LEAN4_KERNEL_RECEIPT.txt`); `EffectiveRothVariant.lean` is an opt-in upstream `project-11` sharpening marked `KERNEL-VERIFIED PASS 7/7` on Lean `v4.34.1`.
+- **Deterministic stress-test obstructions (`W_L`, `W_17`) vs. opt-in `v285448` variant:** `certify_cp121_gluing_mit.jl` (`f5b412fcd6d7a649`) and `certify_w17_k3_k4_mit.jl` (`d83ff1f200b5535c`) are pure-stdlib Julia exact-rational proofs (verified green); `ShtukaCP121Obstruction.lean` (`9d51699d2ce237d5`, `29/29` source theorems / `32` total public) and `ShtukaW17Obstruction.lean` (`e9b11b654bed819c`, `9/9` source theorems / `18` total public) are **`[KERNEL-VERIFIED — Lean v4.34.1, {propext, Classical.choice, Quot.sound} only]`** (`38/38` source theorems, receipt `lean/SHTUKA_LEAN4_KERNEL_RECEIPT.txt`); `EffectiveRothVariant.lean` is an opt-in upstream `project-11` sharpening marked `KERNEL-VERIFIED PASS 7/7` on Lean `v4.34.1`.
 - **No third-party Lean source mirrored:** `EffectiveRothVariant.lean` cites upstream `P.M57823` and `P.M51623` by import only.
 - **License:** MIT License (`Copyright (c) 2026 Matt C (Orcein Labs)`) — see [LICENSE](LICENSE).
